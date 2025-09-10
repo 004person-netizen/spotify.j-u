@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>No Worries</title>
+<style>
+  body {
+    background: #121212;
+    color: white;
+    font-family: Arial, sans-serif;
+    text-align: center;
+    padding: 20px;
+    margin: 0;
+  }
+
+  .card {
+    background: #181818;
+    border-radius: 20px;
+    padding: 20px;
+    width: 90%;
+    max-width: 600px;
+    margin: 20px auto;
+    box-shadow: 0px 4px 30px rgba(0,0,0,0.6);
+    opacity: 0;
+    transform: translateY(20px);
+    animation: fadeIn 0.5s forwards;
+  }
+
+  @keyframes fadeIn {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  h2 {
+    margin-bottom: 20px;
+    font-size: 1.2rem;
+  }
+
+  button {
+    margin: 8px;
+    padding: 14px 25px;
+    font-size: 16px;
+    border: none;
+    border-radius: 20px;
+    cursor: pointer;
+    background-color: #1DB954;
+    color: white;
+    transition: background 0.3s;
+    min-width: 100px;
+  }
+
+  button:hover {
+    background-color: #1ed760;
+  }
+
+  .player {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .cover {
+    border-radius: 15px;
+    overflow: hidden;
+    margin-bottom: 20px;
+    width: 100%;
+  }
+
+  .song-info {
+    text-align: left;
+    width: 100%;
+  }
+
+  .song-title {
+    font-weight: bold;
+    font-size: 18px;
+  }
+
+  .song-artist {
+    color: #bbb;
+    font-size: 14px;
+    margin-bottom: 20px;
+  }
+
+  .progress {
+    width: 100%;
+    background: #333;
+    height: 6px;
+    border-radius: 3px;
+    margin-bottom: 5px;
+    overflow: hidden;
+  }
+
+  .progress-bar {
+    height: 6px;
+    width: 0%;
+    background: #1DB954;
+    transition: width 0.3s linear;
+    border-radius: 3px;
+  }
+
+  .timestamps {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #aaa;
+    margin-bottom: 15px;
+  }
+
+  .controls {
+    display: flex;
+    justify-content: center;
+    gap: 40px;
+    margin-top: 10px;
+  }
+
+  .controls button {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+  }
+
+  @media (max-width: 480px) {
+    h2 { font-size: 1rem; }
+    button { padding: 12px 20px; font-size: 14px; }
+    .song-title { font-size: 16px; }
+    .song-artist { font-size: 12px; }
+  }
+</style>
+</head>
+<body>
+
+<div id="app"></div>
+
+<script>
+const app = document.getElementById("app");
+let stepIndex = 0;
+let progressInterval;
+
+function showCard(html, canRewind=false) {
+  clearInterval(progressInterval);
+  const percent = Math.min((stepIndex / 10) * 100, 100);
+
+  const fastForwardButton = (stepIndex === 0 || stepIndex === 1 || stepIndex === 6) 
+    ? `<button onclick="nextStep()">⏭</button>` 
+    : `<button>⏭</button>`;
+
+  app.innerHTML = `
+    <div class="card">
+      ${html}
+      <div class="progress"><div class="progress-bar" style="width:${percent}%"></div></div>
+      <div class="timestamps"><span>0:00</span><span>3:00</span></div>
+      <div class="controls">
+        ${canRewind ? `<button onclick="rewindStep()">⏮</button>` : `<button>⏮</button>`}
+        <button onclick="togglePlay()" id="playBtn">⏯</button>
+        ${fastForwardButton}
+      </div>
+    </div>
+  `;
+
+  const progressBar = document.querySelector('.progress-bar');
+  let width = percent;
+  progressInterval = setInterval(() => {
+    if(width < percent + 10) {
+      width += 0.1;
+      progressBar.style.width = width + '%';
+    }
+  }, 30);
+}
+
+function showVideo() {
+  clearInterval(progressInterval);
+  app.innerHTML = `
+    <div class="card player">
+      <div style="font-size:14px; color:#bbb; text-align:center; margin-bottom:10px; letter-spacing:1px;">
+        I LOVE YOU
+      </div>
+      <div class="cover">
+        <iframe 
+          src="https://1drv.ms/v/c/b7f61ba1ca29b3fb/IQTn74lGa9YSRIcxmjCCZ8vvAZDNgZ7te6spIOjVvN5K1NM?width=1280&height=720" 
+          width="100%" 
+          height="480" 
+          frameborder="0" 
+          allowfullscreen
+          scrolling="no">
+        </iframe>
+      </div>
+      <div class="song-info">
+        <div class="song-title">No Worries</div>
+        <div class="song-artist">Devin Kennedy</div>
+      </div>
+    </div>
+  `;
+}
+
+let isPlaying = false;
+function togglePlay() { isPlaying = !isPlaying; }
+
+const steps = [
+  () => showCard(`<h2>I'm sorry about last night</h2>`, false),
+  () => showCard(`<h2>I know this doesn’t make up for it, but I do really appreciate and care about you.<br>I wanted to show you how much you mean to me.</h2>`, true),
+  () => showCard(`<h2>Do you accept my gift?</h2><button onclick="showVideo()">Yes</button><button onclick="nextStep()">No</button>`, true),
+  () => showCard(`<h2>Really..?</h2><button onclick="nextStep()">Yes</button><button onclick="showVideo()">No</button>`, true),
+  () => showCard(`<h2>I spent a lot of time making this...</h2><button onclick="showVideo()">Okay fine</button><button onclick="nextStep()">So what?</button>`, true),
+  () => showCard(`<h2>I MADE A WEBSITE FROM SCRATCH DUDE!</h2><button onclick="nextStep()">Cool for you</button>`, true),
+  () => showCard(`<h2>Jarray -_-</h2>`, true),
+  () => showCard(`<h2>Please &lt;3</h2><button onclick="showVideo()">Okay</button><button onclick="nextStep()">No</button>`, true),
+  () => showCard(`<h2>PRETTY PLEASE &lt;222</h2><button onclick="showVideo()">Okay</button><button onclick="no7()">Stop it</button>`, true)
+];
+
+function nextStep() {
+  stepIndex++;
+  if(stepIndex < steps.length) {
+    steps[stepIndex]();
+  } else {
+    showVideo();
+  }
+}
+
+function rewindStep() {
+  stepIndex = Math.max(0, stepIndex-1);
+  steps[stepIndex]();
+}
+
+function no7() {
+  showCard(`<h2>NO! You get it by default now because coding is hard 😭</h2>`, true);
+  setTimeout(showVideo, 5000);
+}
+
+steps[0]();
+</script>
+
+</body>
+</html>
